@@ -742,12 +742,24 @@ const hasClaudeStorage = (typeof window.storage !== 'undefined' && window.storag
 let backendChecked = false;
 let backendAvailable = false;
 
+/* كل طلبات البيانات بقت محتاجة جلسة دخول موقعة من السيرفر */
+function authToken(){
+  try{ const s = getLocalSession(); return s && s.token ? s.token : ''; }catch(e){ return ''; }
+}
+function authHeaders(extra){
+  const h = Object.assign({}, extra || {});
+  const t = authToken();
+  if(t) h['Authorization'] = 'Bearer ' + t;
+  return h;
+}
+
 async function detectBackend(){
   if(backendChecked) return backendAvailable;
   backendChecked = true;
   try{
-    const res = await fetch(`${API_BASE_URL}/storage/list?prefix=__ping__&shared=false`);
+    const res = await fetch(`${API_BASE_URL}/health`);
     backendAvailable = res.ok;
+    backendChecked = true;
   }catch(e){
     backendAvailable = false;
   }
@@ -756,7 +768,7 @@ async function detectBackend(){
 
 async function storageGet(key, shared){
   if(await detectBackend()){
-    const res = await fetch(`${API_BASE_URL}/storage/get?key=${encodeURIComponent(key)}&shared=${!!shared}`);
+    const res = await fetch(`${API_BASE_URL}/storage/get?key=${encodeURIComponent(key)}&shared=${!!shared}`, { headers: authHeaders() });
     if(!res.ok) throw new Error('not found: ' + key);
     return await res.json();
   }
@@ -769,7 +781,7 @@ async function storageSet(key, value, shared){
   if(await detectBackend()){
     const res = await fetch(`${API_BASE_URL}/storage/set`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ key, value, shared: !!shared })
     });
     if(!res.ok) return null;
@@ -781,7 +793,7 @@ async function storageSet(key, value, shared){
 }
 async function storageDelete(key, shared){
   if(await detectBackend()){
-    const res = await fetch(`${API_BASE_URL}/storage/delete?key=${encodeURIComponent(key)}&shared=${!!shared}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE_URL}/storage/delete?key=${encodeURIComponent(key)}&shared=${!!shared}`, { method: 'DELETE', headers: authHeaders() });
     if(!res.ok) return null;
     return await res.json();
   }
@@ -813,6 +825,17 @@ async function authVerify(token, expectedRole){
     });
     if(!res.ok) return { valid:false };
     return await res.json();
+  }catch(e){ return null; }
+}
+async function authSignup(user, pass, clientName){
+  try{
+    const res = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ user, pass, clientName })
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) return { ok:false, error: data && data.error };
+    return { ok:true, ...data };
   }catch(e){ return null; }
 }
 function getLocalSession(){
@@ -1121,20 +1144,14 @@ clientSignupForm.addEventListener('submit', async (e)=>{
   await new Promise(r=>setTimeout(r, 600));
   await loadAccounts();
 
-  if(clientAccounts[user]){
+  const srvSignup = await authSignup(user, pass, clientName);
+  if(!srvSignup || srvSignup.ok !== true){
     signupBtn.disabled = false;
     signupBtn.classList.remove('loading');
-    showSignupError('اسم المستخدم ده مستخدم بالفعل، اختار اسم تاني');
+    showSignupError((srvSignup && srvSignup.error) || 'تعذّر إنشاء الحساب، حاول تاني');
     return;
   }
-
-  clientAccounts[user] = { password: pass, clientName };
-  await saveAccounts();
-
-  try{
-    const srvSignup = await authLogin('client', user, pass);
-    setLocalSession({ role:'client', user, clientName, token: srvSignup && srvSignup.token, loginAt: Date.now() });
-  }catch(err){ /* best-effort */ }
+  setLocalSession({ role:'client', user, clientName, token: srvSignup.token, loginAt: Date.now() });
 
   document.getElementById('welcome-text').textContent = 'أهلاً بك، ' + clientName + ' — تم إنشاء حسابك وجاري تحويلك...';
   document.getElementById('login-view').style.display = 'none';
@@ -1868,7 +1885,7 @@ async function trackEvent(role, event, username){
   try{
     if(!(await detectBackend())) return;
     await fetch(`${API_BASE_URL}/track/login`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers: authHeaders({'Content-Type':'application/json'}),
       body: JSON.stringify({ role, event, username: username || null, link: location.pathname + location.search })
     });
   }catch(e){}
@@ -1879,7 +1896,7 @@ async function renderVisits(){
   const cards = document.getElementById('visits-cards');
   box.innerHTML = '<p style="padding:16px;">جاري التحميل...</p>';
   try{
-    const res = await fetch(`${API_BASE_URL}/track/report?days=30`);
+    const res = await fetch(`${API_BASE_URL}/track/report?days=30`, { headers: authHeaders() });
     if(!res.ok) throw new Error('failed');
     const data = await res.json();
     const t = data.totals || {};
@@ -1979,10 +1996,12 @@ async function renderVisits(){
 
 (async function init(){
 
-  // preload data so client-name suggestions & account checks work even before login
-  await loadData();
-  await loadManagerCreds();
-  populateSignupClientList();
+  // البيانات بقت محتاجة دخول: مفيش تحميل قبل تسجيل الدخول
+  if(getLocalSession()){
+    try{ await loadData(); }catch(e){}
+    try{ await loadManagerCreds(); }catch(e){}
+    try{ populateSignupClientList(); }catch(e){}
+  }
 
   // ?role=client (or ?client=1) -> client-only entrance, never open the manager session
   const params = new URLSearchParams(location.search);
@@ -2023,6 +2042,7 @@ async function renderVisits(){
         clearLocalSession();
         return;
       }
+      if(verified.token){ session.token = verified.token; setLocalSession(session); }
       const role = verified.role;
       if(forcedRole && role !== forcedRole){
         clearLocalSession();
