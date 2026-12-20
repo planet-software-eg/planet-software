@@ -3,7 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planet Software — لوحة المدير</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e30613">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planet">
+<title>Planet Software | بلانت سوفت وير - أنظمة وبرامج إدارة</title>
+<meta name="description" content="Planet Software (بلانت سوفت وير) — برمجة أنظمة وبرامج إدارة الأعمال، تصميم المواقع، وخدمات السوشيال ميديا: توثيق، إعلانات، وتزويد خدمات، مع دعم عربي كامل.">
+<meta name="keywords" content="planetsoftwer, planet software, بلانت سوفت وير, برنامج إدارة, لوحة تحكم">
+<link rel="canonical" href="https://planet-software-eg.github.io/planet-software/">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="x5pluwZyMR5RT4jntfOl1SE0v8slkvJA9tpQ4Rs6cM0" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Planet Software">
+<meta property="og:title" content="Planet Software | بلانت سوفت وير">
+<meta property="og:description" content="Planet Software (بلانت سوفت وير) — برمجة أنظمة وبرامج إدارة الأعمال، تصميم المواقع، وخدمات السوشيال ميديا: توثيق، إعلانات، وتزويد خدمات.">
+    <meta property="og:url" content="https://planet-software-eg.github.io/planet-software/">
+    <meta property="og:image" content="https://planet-software-eg.github.io/planet-software/og-image.jpg">
+    <meta property="og:locale" content="ar_AR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://planet-software-eg.github.io/planet-software/og-image.jpg">
+<meta name="twitter:title" content="Planet Software | بلانت سوفت وير">
+<meta name="twitter:description" content="Planet Software (بلانت سوفت وير) — برمجة أنظمة وبرامج إدارة الأعمال، تصميم المواقع، وخدمات السوشيال ميديا: توثيق، إعلانات، وتزويد خدمات.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"Planet Software","alternateName":["planetsoftwer","بلانت سوفت وير"],"url":"https://planet-software-eg.github.io/planet-software/","description":"Planet Software (بلانت سوفت وير) — برمجة أنظمة وبرامج إدارة الأعمال، تصميم المواقع، وخدمات السوشيال ميديا: توثيق، إعلانات، وتزويد خدمات."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Planet Software","alternateName":"planetsoftwer","url":"https://planet-software-eg.github.io/planet-software/"}
+</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma,sans-serif;}
 html,body{height:100%;}
@@ -101,8 +131,9 @@ body{background:#111;color:#fff;}
 
 #app-login .error-msg{display:none;background:#3a0000;color:#ff8080;padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:20px;border-right:3px solid #ff4444;}
 #app-login .error-msg.show{display:block;}
-#app-login .hint{margin-top:22px;font-size:12px;color:#666;text-align:center;line-height:1.8;}
-#app-login .hint b{color:#999;}
+#app-login .hint{margin-top:22px;font-size:13px;color:#888;text-align:center;line-height:1.8;}
+#app-login .hint a{color:#e30613;font-weight:bold;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s, color .15s;}
+#app-login .hint a:hover{border-bottom-color:#e30613;}
 
 #app-login .success-screen{display:none;text-align:center;padding:20px 0;}
 #app-login .success-screen.show{display:block;}
@@ -126,6 +157,7 @@ body{background:#111;color:#fff;}
 .account-badge b{color:#66ff66;}
 .sidebar{width:250px;background:#1a1a1a;height:100vh;padding:20px;border-left:4px solid #e30613;position:sticky;top:0;flex-shrink:0;display:flex;flex-direction:column;}
 .logo{font-size:26px;font-weight:bold;color:#e30613;text-align:center;margin-bottom:6px;}
+.logo img.logo-icon, .mark img.logo-icon{height:32px;width:32px;vertical-align:middle;margin-left:8px;}
 .logo b{color:#fff;}
 .logged-as{text-align:center;color:#888;font-size:12px;margin-bottom:30px;}
 .menu{flex:1;}
@@ -146,6 +178,11 @@ button.secondary:hover{background:#444;}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:30px;}
 .card{background:#222;padding:20px;border-radius:12px;text-align:center;border-top:4px solid #e30613;}
 .card h2{font-size:35px;color:#e30613;margin-top:10px;}
+.card h3{font-size:15px;color:#bbb;margin-bottom:8px;font-weight:normal;}
+.card .num{font-size:32px;color:#e30613;font-weight:bold;}
+#visits-table table{font-size:15px;}
+#visits-table th{padding:16px 14px;}
+#visits-table td{padding:14px;}
 table{width:100%;border-collapse:collapse;background:#222;border-radius:10px;overflow:hidden;font-size:16px;}
 th{background:#e30613;padding:20px 16px;font-size:16px;}
 td{padding:20px 16px;text-align:center;border-bottom:1px solid #333;font-size:15px;}
@@ -199,19 +236,27 @@ tr:last-child td{border-bottom:none;}
 .modal h3{color:#e30613;margin-bottom:15px;}
 .modal p{margin:8px 0;color:#ddd;font-size:14px;}
 .modal p b{color:#fff;}
-.toast{position:fixed;bottom:25px;left:25px;background:#003a00;color:#66ff66;padding:14px 22px;border-radius:8px;display:none;z-index:60;font-size:14px;}
+.toast{position:fixed;bottom:88px;left:18px;background:#003a00;color:#66ff66;padding:14px 22px;border-radius:8px;display:none;z-index:60;font-size:14px;}
 .toast.error{background:#3a0000;color:#ff8080;}
 .muted{color:#888;font-size:13px;}
 
 .site-footer{
   position:fixed;
-  bottom:8px;
-  left:0;right:0;
+  bottom: 20px;
+  width: 100%;
   text-align:center;
-  color:#555;
+  color:#888;
   font-size:12px;
+  line-height:1.4;
   z-index:40;
   pointer-events:none;
+}
+
+@media (max-width:700px){
+  .site-footer{
+    font-size:11px;
+    bottom: 16px;
+  }
 }
 
 .whatsapp-fab{
@@ -262,7 +307,7 @@ tr:last-child td{border-bottom:none;}
   #app-dashboard.show{flex-direction:column;}
   #app-client.show{flex-direction:column;}
   .logo{font-size:20px;margin-bottom:4px;}
-  .logged-as{margin-bottom:12px;}
+  .logo img.logo-icon, .mark img.logo-icon{height:24px;width:24px;margin-left:6px;}
   .menu{display:flex;overflow-x:auto;gap:6px;}
   .menu a{padding:10px 14px;margin:0;white-space:nowrap;font-size:14px;}
   .main{padding:20px;max-width:100%;}
@@ -287,6 +332,7 @@ tr:last-child td{border-bottom:none;}
   .order-actions button{padding:15px;font-size:16px;}
 }
 </style>
+
 </head>
 <body>
 
@@ -295,7 +341,7 @@ tr:last-child td{border-bottom:none;}
   <div class="wrap">
     <div class="brand">
       <div class="brand-top">
-        <div class="mark"><div class="dot"></div><span>PLANET <b>SOFTWARE</b></span></div>
+        <div class="mark"><img src="logo.png" alt="Planet Software" class="logo-icon" /><span>PLANET <b>SOFTWARE</b></span></div>
         <h1>لوحة المدير — دخول آمن للتحكم في العمل</h1>
         <p>سجّل دخولك كمدير لمتابعة الطلبات، العملاء، والتقارير، وإدارة النظام بالكامل.</p>
       </div>
@@ -429,7 +475,7 @@ tr:last-child td{border-bottom:none;}
 <!-- ================= DASHBOARD (MANAGER PANEL) ================= -->
 <div id="app-dashboard">
   <div class="sidebar">
-    <div class="logo">PLANET <b>SOFTWARE</b></div>
+    <div class="logo"><img src="logo.png" alt="Planet Software" class="logo-icon" /> PLANET <b>SOFTWARE</b></div>
     <div class="logged-as" id="logged-as">مرحباً، المدير</div>
     <div class="menu">
       <a data-section="home" class="active">🏠 الرئيسية</a>
@@ -438,6 +484,9 @@ tr:last-child td{border-bottom:none;}
       <a data-section="clients">👥 العملاء</a>
       <a data-section="payments">💰 المدفوعات</a>
       <a data-section="reports">📊 التقارير</a>
+      <a data-section="payreq">🧾 طلبات الدفع</a>
+      <a data-section="visits">📈 تتبع الدخول</a>
+      <a data-section="aireply">✨ صياغة رد بيع</a>
       <a data-section="settings">⚙️ الإعدادات</a>
     </div>
     <button class="btn-logout" id="btn-logout">🚪 تسجيل الخروج</button>
@@ -445,7 +494,7 @@ tr:last-child td{border-bottom:none;}
   <div class="main">
     <!-- HOME -->
     <div class="section active" id="section-home">
-      <div class="header"><h1>لوحة التحكم</h1><a class="btn" data-goto="create">+ إنشاء طلب جديد</a></div>
+      <div class="header"><h1>لوحة التحكم</h1><div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn" id="copy-client-link">🔗 نسخ رابط دخول العميل</a><a class="btn" data-goto="create">+ إنشاء طلب جديد</a></div></div>
       <div class="cards" id="home-cards"></div>
       <div id="home-table"></div>
     </div>
@@ -473,6 +522,8 @@ tr:last-child td{border-bottom:none;}
               <option>تصميم شعار</option>
               <option>تصميم هوية</option>
               <option>إدارة سوشيال ميديا</option>
+              <option>توثيق جميع السوشيال ميديا</option>
+              <option>تزويد خدمات السوشيال ميديا</option>
               <option>تصميم موقع</option>
               <option>تصوير منتجات</option>
               <option>إدارة إعلانات</option>
@@ -509,6 +560,51 @@ tr:last-child td{border-bottom:none;}
       <div class="cards" id="report-cards"></div>
       <div id="report-table"></div>
     </div>
+    <!-- PAYMENT REQUESTS -->
+    <div class="section" id="section-payreq">
+      <div class="header"><h1>🧾 طلبات الدفع</h1><div class="muted">طلبات الدفع من العملاء ومتابعة حالتها من إرسال الـ QR حتى استلام المبلغ</div></div>
+      <div class="cards" id="payreq-cards"></div>
+      <div id="payreq-table"></div>
+    </div>
+    <!-- VISITS TRACKING -->
+    <div class="section" id="section-visits">
+      <div class="header"><h1>📈 تتبع الدخول</h1><div class="muted">إحصائيات زيارات ودخول المدير والعميل خلال آخر 30 يوم</div></div>
+      <div class="cards" id="visits-cards">
+        <div class="card"><h3>زيارات رابط المدير</h3><div class="num">—</div></div>
+        <div class="card"><h3>زيارات رابط العميل</h3><div class="num">—</div></div>
+        <div class="card"><h3>دخول المديرين</h3><div class="num">—</div></div>
+        <div class="card"><h3>دخول العملاء</h3><div class="num">—</div></div>
+      </div>
+      <div id="visits-table"><p style="padding:16px;">جاري التحميل...</p></div>
+    </div>
+    <!-- AI SALES REPLY -->
+    <div class="section" id="section-aireply">
+      <div class="header"><h1>✨ صياغة رد بيع</h1><div class="muted">اكتب رسالة العميل وتفاصيل الخدمة وسيصيغ الذكاء الاصطناعي ردًا مناسبًا</div></div>
+      <div class="form-box">
+        <div class="form-group"><label>رسالة العميل</label><textarea id="ai-msg" rows="4" placeholder="مثال: عايز أوثق صفحتي على فيسبوك، بكام؟"></textarea></div>
+        <div class="form-group"><label>تفاصيل الخدمة (السعر، المدة، المميزات)</label><textarea id="ai-svc" rows="4" placeholder="مثال: توثيق فيسبوك وإنستجرام - 1500 جنيه - خلال 7 أيام"></textarea></div>
+        <button type="button" class="btn" id="ai-gen" onclick="genSalesReply()">✨ اكتب الرد</button>
+        <div class="form-group" style="margin-top:16px;"><label>الرد المقترح</label><textarea id="ai-out" rows="8" readonly></textarea></div>
+        <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('ai-out').value);this.textContent='✅ تم النسخ';setTimeout(()=>this.textContent='📋 نسخ الرد',1500)">📋 نسخ الرد</button>
+      </div>
+      <script>
+      async function genSalesReply(){
+        const btn=document.getElementById('ai-gen'), out=document.getElementById('ai-out');
+        const message=document.getElementById('ai-msg').value.trim(), service=document.getElementById('ai-svc').value.trim();
+        if(!message){ alert('اكتب رسالة العميل'); return; }
+        const s=getLocalSession();
+        btn.disabled=true; btn.textContent='⏳ جاري الكتابة...'; out.value='';
+        try{
+          const res=await fetch(API_BASE_URL + '/ai/sales-reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s&&s.token,message,service})});
+          if(!res.ok){ const j=await res.json().catch(()=>({})); out.value='⚠️ '+(j.error||'تعذّر إنشاء الرد'); return; }
+          const r=res.body.getReader(), d=new TextDecoder();
+          while(true){ const {done,value}=await r.read(); if(done) break; out.value+=d.decode(value,{stream:true}); }
+          if(!out.value) out.value='⚠️ لم يصل رد، حاول مرة أخرى';
+        }catch(e){ out.value='⚠️ تعذّر الاتصال'; }
+        finally{ btn.disabled=false; btn.textContent='✨ اكتب الرد'; }
+      }
+      </script>
+    </div>
     <!-- SETTINGS -->
     <div class="section" id="section-settings">
       <div class="header"><h1>الإعدادات</h1></div>
@@ -537,11 +633,13 @@ tr:last-child td{border-bottom:none;}
 <!-- ================= CLIENT PANEL ================= -->
 <div id="app-client">
   <div class="sidebar">
-    <div class="logo">PLANET <b>SOFTWARE</b></div>
+    <div class="logo"><img src="logo.png" alt="Planet Software" class="logo-icon" /> PLANET <b>SOFTWARE</b></div>
     <div class="logged-as" id="client-logged-as">مرحباً، العميل</div>
     <div class="menu">
       <a data-cview="home" class="active">📋 طلباتي</a>
-      <a data-cview="new">➕ طلب جديد</a>
+       <a data-cview="new">➕ طلب جديد</a>
+       <a data-cview="requests">📋 طلباتي</a>
+       <a data-cview="pay">💳 الدفع</a>
     </div>
     <button class="btn-logout" id="btn-client-logout">🚪 تسجيل الخروج</button>
   </div>
@@ -570,6 +668,8 @@ tr:last-child td{border-bottom:none;}
               <option>تصميم شعار</option>
               <option>تصميم هوية</option>
               <option>إدارة سوشيال ميديا</option>
+              <option>توثيق جميع السوشيال ميديا</option>
+              <option>تزويد خدمات السوشيال ميديا</option>
               <option>تصميم موقع</option>
               <option>تصوير منتجات</option>
               <option>إدارة إعلانات</option>
@@ -587,6 +687,42 @@ tr:last-child td{border-bottom:none;}
             <button type="submit" class="btn-save">💾 إرسال الطلب</button>
           </div>
         </form>
+      </div>
+    </div>
+    <div class="c-section" id="c-section-requests">
+      <div class="header"><h1>طلباتي</h1></div>
+      <div class="cards" id="client-req-cards"></div>
+      <div class="order-card" style="margin-bottom:20px;">
+        <h3 style="color:#e30613;margin-bottom:12px;">طلبات الخدمات</h3>
+        <div id="client-req-orders"></div>
+      </div>
+      <div class="order-card">
+        <h3 style="color:#e30613;margin-bottom:12px;">طلبات الدفع</h3>
+        <div id="client-req-payments"></div>
+      </div>
+    </div>
+    <div class="c-section" id="c-section-pay">
+      <div class="header"><h1>الدفع عبر إنستاباي</h1></div>
+      <div class="order-card" style="max-width:420px;margin-inline:auto;text-align:center;">
+        <p style="color:#bbb;line-height:1.8;margin-bottom:16px;">اضغط زر الدفع لإرسال المبلغ مباشرة إلى حسابنا على إنستاباي.</p>
+        <div style="margin:16px 0;padding:12px;border:1px solid #333;border-radius:10px;background:#1a1a1a;">
+          <div style="font-size:12px;color:#888;">حساب الدفع</div>
+          <div dir="ltr" style="font-family:monospace;font-weight:bold;margin-top:4px;">planetsoftware@instapay</div>
+        </div>
+        <a href="https://www.instapay.eg/" onclick="return openInstapay(event)" class="btn" style="display:block;padding:14px;font-size:16px;background:#5b2a86;">💸 افتح InstaPay للدفع</a>
+        <p style="font-size:13px;color:#888;margin-top:12px;line-height:1.7;">بعد الدفع، احتفظ بلقطة شاشة لإثبات الدفع وأرسلها لنا.</p>
+      </div>
+      <div class="order-card" style="max-width:420px;margin-inline:auto;margin-top:20px;">
+        <h3 style="color:#e30613;margin-bottom:12px;">إنشاء طلب دفع</h3>
+        <form id="payreq-form">
+          <div class="field full"><label>المبلغ (جنيه)</label><input type="number" min="1" id="pr-amount" placeholder="مثلاً 1500" required></div>
+          <div class="field full"><label>ملاحظات (اختياري)</label><input type="text" id="pr-note" placeholder="الخدمة أو رقم الطلب"></div>
+          <div class="order-actions"><button type="submit" class="btn-save">📤 إرسال طلب الدفع</button></div>
+        </form>
+      </div>
+      <div class="order-card" style="max-width:640px;margin-inline:auto;margin-top:20px;">
+        <h3 style="color:#e30613;margin-bottom:12px;">حالة طلبات الدفع</h3>
+        <div id="client-payreq-table"></div>
       </div>
     </div>
   </div>
@@ -610,7 +746,7 @@ async function detectBackend(){
   if(backendChecked) return backendAvailable;
   backendChecked = true;
   try{
-    const res = await fetch(`${API_BASE_URL}/api/storage/list?prefix=__ping__&shared=false`);
+    const res = await fetch(`${API_BASE_URL}/storage/list?prefix=__ping__&shared=false`);
     backendAvailable = res.ok;
   }catch(e){
     backendAvailable = false;
@@ -620,7 +756,7 @@ async function detectBackend(){
 
 async function storageGet(key, shared){
   if(await detectBackend()){
-    const res = await fetch(`${API_BASE_URL}/api/storage/get?key=${encodeURIComponent(key)}&shared=${!!shared}`);
+    const res = await fetch(`${API_BASE_URL}/storage/get?key=${encodeURIComponent(key)}&shared=${!!shared}`);
     if(!res.ok) throw new Error('not found: ' + key);
     return await res.json();
   }
@@ -631,7 +767,7 @@ async function storageGet(key, shared){
 }
 async function storageSet(key, value, shared){
   if(await detectBackend()){
-    const res = await fetch(`${API_BASE_URL}/api/storage/set`, {
+    const res = await fetch(`${API_BASE_URL}/storage/set`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, value, shared: !!shared })
@@ -645,13 +781,55 @@ async function storageSet(key, value, shared){
 }
 async function storageDelete(key, shared){
   if(await detectBackend()){
-    const res = await fetch(`${API_BASE_URL}/api/storage/delete?key=${encodeURIComponent(key)}&shared=${!!shared}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE_URL}/storage/delete?key=${encodeURIComponent(key)}&shared=${!!shared}`, { method: 'DELETE' });
     if(!res.ok) return null;
     return await res.json();
   }
   if(hasClaudeStorage) return await window.storage.delete(key, shared);
   localStorage.removeItem(key);
   return { key, deleted: true, shared };
+}
+
+/* Login sessions belong to this browser only. Never store them in shared cloud storage. */
+async function authLogin(role, user, pass){
+  if(!(await detectBackend())) return null;
+  try{
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ role, user, pass })
+    });
+    if(!res.ok) return { ok:false };
+    const data = await res.json();
+    return { ok:true, ...data };
+  }catch(e){ return null; }
+}
+async function authVerify(token, expectedRole){
+  if(!token) return null;
+  if(!(await detectBackend())) return null;
+  try{
+    const res = await fetch(`${API_BASE_URL}/auth/verify`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ token, expectedRole: expectedRole || undefined })
+    });
+    if(!res.ok) return { valid:false };
+    return await res.json();
+  }catch(e){ return null; }
+}
+function getLocalSession(){
+  const value = localStorage.getItem('pm_session');
+  return value ? JSON.parse(value) : null;
+}
+function setLocalSession(session){
+  localStorage.setItem('pm_session', JSON.stringify(session));
+}
+function clearLocalSession(){
+  localStorage.removeItem('pm_session');
+}
+
+function getClientLoginUrl(){
+  const url = new URL(location.origin + location.pathname);
+  url.searchParams.set('role', 'client');
+  return url.toString();
 }
 
 let managerCreds = { username: 'admin', password: 'admin123' };
@@ -714,12 +892,16 @@ loginForm.addEventListener('submit', async (e)=>{
   await new Promise(r=>setTimeout(r, 700));
   await loadManagerCreds();
 
-  if(user === managerCreds.username && pass === managerCreds.password){
+  const srv = await authLogin('manager', user, pass);
+  const okLogin = srv ? srv.ok === true : (user === managerCreds.username && pass === managerCreds.password);
+  if(okLogin){
     try{
       if(remember){ await storageSet('pm_remember_user', user, false); }
       else{ await storageDelete('pm_remember_user', false).catch(()=>{}); }
-      await storageSet('pm_session', JSON.stringify({ role:'manager', user, loginAt: Date.now() }), false);
+      setLocalSession({ role:'manager', user, token: srv && srv.token, loginAt: Date.now() });
     }catch(err){ /* best-effort */ }
+    trackEvent('manager', 'login', user);
+
 
     document.getElementById('welcome-text').textContent = 'أهلاً بك، ' + user + ' — جاري تحويلك إلى لوحة المدير...';
     document.getElementById('login-view').style.display = 'none';
@@ -761,9 +943,19 @@ function doLogout(){
 }
 
 document.getElementById('btn-logout').addEventListener('click', async ()=>{
-  try{ await storageDelete('pm_session', false); }catch(e){}
+  clearLocalSession();
   doLogout();
   showToast('تم تسجيل الخروج');
+});
+
+document.getElementById('copy-client-link').addEventListener('click', async ()=>{
+  const clientUrl = getClientLoginUrl();
+  try{
+    await navigator.clipboard.writeText(clientUrl);
+    showToast('تم نسخ رابط دخول العميل');
+  }catch(e){
+    window.prompt('انسخ رابط دخول العميل:', clientUrl);
+  }
 });
 
 /* ---------- role tabs ---------- */
@@ -839,11 +1031,17 @@ clientLoginForm.addEventListener('submit', async (e)=>{
   await new Promise(r=>setTimeout(r, 700));
   await loadAccounts();
 
-  const account = clientAccounts[user];
-  if(account && account.password === pass){
+  const srvClient = await authLogin('client', user, pass);
+  const localAccount = clientAccounts[user];
+  const account = srvClient && srvClient.ok
+    ? { clientName: srvClient.clientName, password: pass }
+    : (srvClient ? null : (localAccount && localAccount.password === pass ? localAccount : null));
+  if(account){
     try{
-      await storageSet('pm_session', JSON.stringify({ role:'client', user, clientName: account.clientName, loginAt: Date.now() }), false);
+      setLocalSession({ role:'client', user, clientName: account.clientName, token: srvClient && srvClient.token, loginAt: Date.now() });
     }catch(err){ /* best-effort */ }
+    trackEvent('client', 'login', user);
+
 
     document.getElementById('welcome-text').textContent = 'أهلاً بك، ' + account.clientName + ' — جاري تحويلك إلى طلباتك...';
     document.getElementById('login-view').style.display = 'none';
@@ -860,7 +1058,7 @@ clientLoginForm.addEventListener('submit', async (e)=>{
 });
 
 document.getElementById('btn-client-logout').addEventListener('click', async ()=>{
-  try{ await storageDelete('pm_session', false); }catch(e){}
+  clearLocalSession();
   doLogout();
   showToast('تم تسجيل الخروج');
 });
@@ -934,7 +1132,8 @@ clientSignupForm.addEventListener('submit', async (e)=>{
   await saveAccounts();
 
   try{
-    await storageSet('pm_session', JSON.stringify({ role:'client', user, clientName, loginAt: Date.now() }), false);
+    const srvSignup = await authLogin('client', user, pass);
+    setLocalSession({ role:'client', user, clientName, token: srvSignup && srvSignup.token, loginAt: Date.now() });
   }catch(err){ /* best-effort */ }
 
   document.getElementById('welcome-text').textContent = 'أهلاً بك، ' + clientName + ' — تم إنشاء حسابك وجاري تحويلك...';
@@ -974,6 +1173,8 @@ function clientGoto(view){
   if(link) link.classList.add('active');
   if(view==='home') renderClientHome(currentClientName);
   if(view==='new'){ document.getElementById('client-order-form').reset(); }
+  if(view==='pay') renderClientPayReq();
+  if(view==='requests') renderClientRequests();
 }
 document.querySelectorAll('#app-client .menu a[data-cview]').forEach(a=>{
   a.addEventListener('click', ()=> clientGoto(a.dataset.cview));
@@ -981,6 +1182,25 @@ document.querySelectorAll('#app-client .menu a[data-cview]').forEach(a=>{
 document.querySelectorAll('#app-client [data-cgoto]').forEach(a=>{
   a.addEventListener('click', ()=> clientGoto(a.dataset.cgoto));
 });
+
+const payreqForm = document.getElementById('payreq-form');
+if(payreqForm){
+  payreqForm.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const amount = Number(document.getElementById('pr-amount').value);
+    const note = document.getElementById('pr-note').value.trim();
+    if(!amount || amount <= 0){ showToast('اكتب مبلغ صحيح', true); return; }
+    await loadPayRequests();
+    payRequests.push({
+      id: Date.now(), client: currentClientName, amount, note,
+      status: 'requested', date: new Date().toISOString().slice(0,10), updatedAt: new Date().toISOString()
+    });
+    await savePayRequests();
+    payreqForm.reset();
+    showToast('تم إرسال طلب الدفع، هيتم إرسال الـ QR قريب');
+    renderClientPayReq();
+  });
+}
 
 document.getElementById('btn-co-reset').addEventListener('click', ()=>{
   document.getElementById('client-order-form').reset();
@@ -1064,6 +1284,219 @@ async function saveSettings(){
   catch(e){ showToast('خطأ في الحفظ', true); }
 }
 
+/* ================= PAYMENT REQUESTS ================= */
+let payRequests = [];
+const INSTAPAY_LINK = 'https://www.instapay.eg/';
+const INSTAPAY_APP_LINK = 'instapay://';
+function openInstapay(ev){
+  if(ev) ev.preventDefault();
+  const web = (ev && ev.currentTarget && ev.currentTarget.getAttribute('href')) || INSTAPAY_LINK;
+  const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(!isMobile){ window.open(web, '_blank', 'noopener'); return false; }
+  let hidden = false;
+  const onHide = ()=>{ if(document.hidden) hidden = true; };
+  document.addEventListener('visibilitychange', onHide);
+  const t = setTimeout(()=>{
+    document.removeEventListener('visibilitychange', onHide);
+    if(!hidden) window.location.href = web;
+  }, 1200);
+  try{ window.location.href = INSTAPAY_APP_LINK; }
+  catch(e){ clearTimeout(t); window.location.href = web; }
+  return false;
+}
+const PR_FLOW = ['requested','qr_sent','transferred','received'];
+const PR_LABEL = { requested:'طلب جديد', qr_sent:'تم إرسال QR', transferred:'العميل حوّل المبلغ', received:'تم استلام المبلغ', cancelled:'ملغي' };
+const PR_CLASS = { requested:'new', qr_sent:'progress', transferred:'progress', received:'done', cancelled:'new' };
+
+async function loadPayRequests(){
+  try{
+    const res = await storageGet('pm_payment_requests', false);
+    payRequests = JSON.parse(res.value) || [];
+  }catch(e){ payRequests = []; }
+}
+async function savePayRequests(){
+  try{ const r = await storageSet('pm_payment_requests', JSON.stringify(payRequests), false); if(!r) showToast('تعذر حفظ طلبات الدفع', true); }
+  catch(e){ showToast('خطأ في الحفظ', true); }
+}
+
+function prTableHtml(list, isManager){
+  if(!list.length) return '<div class="empty">لا توجد طلبات دفع</div>';
+  const rows = list.map(r=>{
+    const payLink = INSTAPAY_LINK;
+    const clientAction = r.status==='received' ? '✅ تم الاستلام'
+      : (r.status==='cancelled' ? '-'
+      : `<a class="action" href="${payLink}" onclick="return openInstapay(event)">💸 ادفع الآن</a>
+         <button class="action" data-prdone="${r.id}">🧾 رفع إثبات التحويل</button>`);
+    const managerAction = `
+      ${r.receipt ? `<button class="action" data-prview="${r.id}">🖼️ عرض الإيصال</button>` : ''}
+      ${r.status!=='received' ? `<button class="action" data-prgot="${r.id}">✅ استلمت المبلغ</button>` : ''}`;
+    return `
+    <tr>
+      <td data-label="العميل">${r.client||'-'}</td>
+      <td data-label="المبلغ">${Number(r.amount||0).toLocaleString('ar-EG')} ج.م</td>
+      <td data-label="ملاحظات">${escapeHtml(r.note||'-')}${r.ref?`<br><small style="color:#888">رقم العملية: ${escapeHtml(r.ref)}</small>`:''}</td>
+      <td data-label="التاريخ">${r.date}</td>
+      <td data-label="الحالة">${
+        isManager
+          ? `<select class="status ${PR_CLASS[r.status]}" data-pr="${r.id}">${
+              [...PR_FLOW,'cancelled'].map(k=>`<option value="${k}" ${r.status===k?'selected':''}>${PR_LABEL[k]}</option>`).join('')
+            }</select>`
+          : `<span class="status ${PR_CLASS[r.status]}">${PR_LABEL[r.status]}</span>`
+      }</td>
+      <td data-label="الإجراء">${isManager ? managerAction : clientAction}</td>
+    </tr>`;}).join('');
+  return `<table><thead><tr><th>العميل</th><th>المبلغ</th><th>ملاحظات</th><th>التاريخ</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function compressImage(file, max=900, quality=0.6){
+  const dataUrl = await new Promise((res, rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); });
+  return await new Promise((res)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const scale = Math.min(1, max/Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = ()=> res(null);
+    img.src = dataUrl;
+  });
+}
+
+function openReceiptModal(req){
+  document.getElementById('modal-content').innerHTML = `
+    <h3 style="color:#e30613;margin-bottom:12px;">إثبات التحويل - ${Number(req.amount||0).toLocaleString('ar-EG')} ج.م</h3>
+    <div class="field full"><label>رقم عملية التحويل (اختياري)</label><input type="text" id="rc-ref" placeholder="مثلاً 1234567890"></div>
+    <div class="field full"><label>صورة إيصال التحويل</label><input type="file" accept="image/*" id="rc-file"></div>
+    <div class="order-actions" style="margin-top:14px;">
+      <button type="button" class="btn-reset" id="rc-cancel">إلغاء</button>
+      <button type="button" class="btn-save" id="rc-save">📤 إرسال الإثبات</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('active');
+  document.getElementById('rc-cancel').addEventListener('click', closeModal);
+  document.getElementById('rc-save').addEventListener('click', async ()=>{
+    const ref = document.getElementById('rc-ref').value.trim();
+    const f = document.getElementById('rc-file').files[0];
+    if(!ref && !f){ showToast('اكتب رقم العملية أو ارفع صورة الإيصال', true); return; }
+    let receipt = null;
+    if(f){
+      if(f.size > 8*1024*1024){ showToast('الصورة كبيرة جدًا', true); return; }
+      receipt = await compressImage(f);
+    }
+    await loadPayRequests();
+    const target = payRequests.find(r=> String(r.id)===String(req.id));
+    if(!target){ closeModal(); return; }
+    target.status = 'transferred';
+    if(ref) target.ref = ref;
+    if(receipt) target.receipt = receipt;
+    target.updatedAt = new Date().toISOString();
+    await savePayRequests();
+    closeModal();
+    showToast('تم إرسال إثبات التحويل للإدارة');
+    renderClientPayReq();
+  });
+}
+
+
+async function renderPayReq(){
+  await loadPayRequests();
+  const list = [...payRequests].sort((a,b)=> b.id-a.id);
+  const count = k => list.filter(r=>r.status===k).length;
+  const received = list.filter(r=>r.status==='received').reduce((s,r)=> s + Number(r.amount||0), 0);
+  document.getElementById('payreq-cards').innerHTML = `
+    <div class="card">إجمالي الطلبات<h2>${list.length}</h2></div>
+    <div class="card">بانتظار إرسال QR<h2>${count('requested')}</h2></div>
+    <div class="card">بانتظار التحويل<h2>${count('qr_sent')+count('transferred')}</h2></div>
+    <div class="card">مبالغ مستلمة<h2>${received.toLocaleString('ar-EG')}</h2></div>`;
+  const box = document.getElementById('payreq-table');
+  box.innerHTML = prTableHtml(list, true);
+  box.querySelectorAll('select[data-pr]').forEach(sel=>{
+    sel.addEventListener('change', async ()=>{
+      const req = payRequests.find(r=> String(r.id)===sel.dataset.pr);
+      if(!req) return;
+      req.status = sel.value;
+      req.updatedAt = new Date().toISOString();
+      sel.className = 'status ' + PR_CLASS[req.status];
+      await savePayRequests();
+      showToast('تم تحديث حالة طلب الدفع');
+      renderPayReq();
+    });
+  });
+  box.querySelectorAll('button[data-prgot]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const req = payRequests.find(r=> String(r.id)===btn.dataset.prgot);
+      if(!req) return;
+      req.status = 'received';
+      req.updatedAt = new Date().toISOString();
+      await savePayRequests();
+      showToast('تم تأكيد استلام المبلغ');
+      renderPayReq();
+    });
+  });
+  box.querySelectorAll('button[data-prview]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const req = payRequests.find(r=> String(r.id)===btn.dataset.prview);
+      if(!req || !req.receipt) return;
+      document.getElementById('modal-content').innerHTML = `
+        <h3 style="color:#e30613;margin-bottom:12px;">إيصال التحويل - ${escapeHtml(req.client||'')}</h3>
+        <img src="${req.receipt}" alt="إيصال التحويل" style="width:100%;border-radius:12px;">
+        <div class="order-actions" style="margin-top:14px;"><button type="button" class="btn-reset" id="rv-close">إغلاق</button></div>`;
+      document.getElementById('modal-overlay').classList.add('active');
+      document.getElementById('rv-close').addEventListener('click', closeModal);
+    });
+  });
+}
+
+
+async function renderClientPayReq(){
+  await loadPayRequests();
+  const mine = payRequests.filter(r=> r.client === currentClientName).sort((a,b)=> b.id-a.id);
+  const box = document.getElementById('client-payreq-table');
+  if(!box) return;
+  box.innerHTML = prTableHtml(mine, false);
+  box.querySelectorAll('button[data-prdone]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const req = payRequests.find(r=> String(r.id)===btn.dataset.prdone);
+      if(req) openReceiptModal(req);
+    });
+  });
+}
+
+async function renderClientRequests(){
+  await loadData();
+  await loadPayRequests();
+  const myOrders = orders.filter(o=> o.client === currentClientName).sort((a,b)=> b.id-a.id);
+  const myPays = payRequests.filter(r=> r.client === currentClientName).sort((a,b)=> b.id-a.id);
+  const cards = document.getElementById('client-req-cards');
+  if(cards){
+    cards.innerHTML = `
+      <div class="card">طلبات الخدمات<h2>${myOrders.length}</h2></div>
+      <div class="card">قيد التنفيذ<h2>${myOrders.filter(o=>o.status==='progress').length}</h2></div>
+      <div class="card">طلبات الدفع<h2>${myPays.length}</h2></div>
+      <div class="card">مدفوعات مستلمة<h2>${myPays.filter(r=>r.status==='received').length}</h2></div>
+    `;
+  }
+  const ordersBox = document.getElementById('client-req-orders');
+  if(ordersBox){
+    ordersBox.innerHTML = clientOrdersTableHtml(myOrders);
+    ordersBox.querySelectorAll('[data-action="view"]').forEach(btn=>{
+      btn.addEventListener('click', ()=> openOrderModal(Number(btn.closest('tr').dataset.id)));
+    });
+  }
+  const paysBox = document.getElementById('client-req-payments');
+  if(paysBox){
+    paysBox.innerHTML = prTableHtml(myPays, false);
+    paysBox.querySelectorAll('button[data-prdone]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const req = payRequests.find(r=> String(r.id)===btn.dataset.prdone);
+        if(req) openReceiptModal(req);
+      });
+    });
+  }
+}
+
+
 function goto(section){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('section-'+section).classList.add('active');
@@ -1081,6 +1514,8 @@ function render(section){
   if(section==='clients') renderClients();
   if(section==='payments') renderPayments();
   if(section==='reports') renderReports();
+  if(section==='payreq') renderPayReq();
+  if(section==='visits') renderVisits();
   if(section==='settings') renderSettings();
   if(section==='create') renderCreate();
 }
@@ -1429,11 +1864,140 @@ function escapeHtml(str){
 }
 
 /* ================= INIT ================= */
+async function trackEvent(role, event, username){
+  try{
+    if(!(await detectBackend())) return;
+    await fetch(`${API_BASE_URL}/track/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ role, event, username: username || null, link: location.pathname + location.search })
+    });
+  }catch(e){}
+}
+
+async function renderVisits(){
+  const box = document.getElementById('visits-table');
+  const cards = document.getElementById('visits-cards');
+  box.innerHTML = '<p style="padding:16px;">جاري التحميل...</p>';
+  try{
+    const res = await fetch(`${API_BASE_URL}/track/report?days=30`);
+    if(!res.ok) throw new Error('failed');
+    const data = await res.json();
+    const t = data.totals || {};
+    cards.innerHTML = `
+      <div class="card"><h3>زيارات رابط المدير</h3><div class="num">${t.managerVisits||0}</div></div>
+      <div class="card"><h3>زيارات رابط العميل</h3><div class="num">${t.clientVisits||0}</div></div>
+      <div class="card"><h3>دخول المديرين</h3><div class="num">${t.managerLogins||0}</div></div>
+      <div class="card"><h3>دخول العملاء</h3><div class="num">${t.clientLogins||0}</div></div>`;
+    const rows = (data.daily||[]).map(d=>`<tr><td>${d.day}</td><td>${d.managerVisits||0}</td><td>${d.managerLogins||0}</td><td>${d.clientVisits||0}</td><td>${d.clientLogins||0}</td></tr>`).join('');
+    box.innerHTML = rows
+      ? `<table><thead><tr><th>اليوم</th><th>زيارات المدير</th><th>دخول المدير</th><th>زيارات العميل</th><th>دخول العميل</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p style="padding:16px;">مفيش بيانات لسه.</p>';
+  }catch(e){
+    box.innerHTML = '<p style="padding:16px;">تعذر تحميل التقرير.</p>';
+  }
+}
+
+// ===== Live notifications =====
+(function(){
+  let nRole=null, nTimer=null;
+  const css=document.createElement('style');
+  css.textContent=`#pn-bell{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:18px;z-index:9999;background:#e30613;color:#fff;border:2px solid #fff;border-radius:50%;width:54px;height:54px;font-size:24px;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+#pn-badge{position:absolute;top:-4px;right:-4px;background:#fff;color:#e30613;border-radius:10px;font-size:12px;font-weight:700;padding:1px 6px;display:none}
+#pn-panel{position:fixed;bottom:88px;left:18px;z-index:9999;width:320px;max-width:calc(100vw - 36px);max-height:60vh;overflow:auto;background:#141414;border:1px solid #e30613;border-radius:12px;display:none;color:#fff;direction:rtl;box-shadow:0 10px 32px rgba(0,0,0,.55)}
+#pn-panel .pn-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #333;font-weight:700}
+#pn-panel .pn-i{padding:10px 12px;border-bottom:1px solid #222;font-size:14px}
+#pn-panel .pn-i small{color:#999;display:block;margin-top:3px}
+#pn-panel button{background:none;border:none;color:#e30613;cursor:pointer;font-size:13px}
+@media(max-width:600px){#pn-bell{left:14px;bottom:max(16px,env(safe-area-inset-bottom))}#pn-panel{left:12px;bottom:82px;max-width:calc(100vw - 24px)}}`;
+  document.head.appendChild(css);
+  const bell=document.createElement('button'); bell.id='pn-bell'; bell.title='الإشعارات'; bell.innerHTML='🔔<span id="pn-badge"></span>';
+  const panel=document.createElement('div'); panel.id='pn-panel';
+  document.body.appendChild(bell); document.body.appendChild(panel);
+  const key=()=>'pn_'+nRole+'_'+(nRole==='client'?currentClientName:'m');
+  const getList=()=>{try{return JSON.parse(localStorage.getItem(key()+'_list'))||[]}catch(e){return[]}};
+  const setList=l=>localStorage.setItem(key()+'_list',JSON.stringify(l.slice(0,50)));
+  async function showPhoneNotification(text,tag){
+    if(!('Notification' in window)||Notification.permission!=='granted') return;
+    try{
+      if('serviceWorker' in navigator){
+        const registration=await navigator.serviceWorker.register('/sw.js');
+        await registration.showNotification('Planet Software',{body:text,icon:'/logo.png',badge:'/favicon.png',tag:tag||'planet-update',vibrate:[200,100,200]});
+        return;
+      }
+      new Notification('Planet Software',{body:text,icon:'/logo.png',tag:tag||'planet-update'});
+    }catch(e){
+      try{new Notification('Planet Software',{body:text,icon:'/logo.png'});}catch(ignore){}
+    }
+  }
+  function render(){
+    const l=getList(), unread=l.filter(x=>!x.read).length, b=document.getElementById('pn-badge');
+    b.textContent=unread; b.style.display=unread?'block':'none';
+    panel.innerHTML='<div class="pn-h"><span>🔔 الإشعارات</span><button id="pn-read">تعليم الكل كمقروء</button></div>'+
+      (l.length?l.map(x=>`<div class="pn-i" style="${x.read?'opacity:.6':''}">${x.text}<small>${new Date(x.t).toLocaleString('ar-EG')}</small></div>`).join(''):'<div class="pn-i">لا توجد إشعارات</div>');
+    document.getElementById('pn-read').onclick=()=>{setList(getList().map(x=>({...x,read:true})));render();};
+  }
+  bell.onclick=async()=>{
+    panel.style.display=panel.style.display==='block'?'none':'block';
+    if('Notification' in window && Notification.permission==='default'){
+      const permission=await Notification.requestPermission();
+      if(permission==='granted') await showPhoneNotification('هتظهر تنبيهات Planet Software على شاشة الموبايل.','planet-notifications-ready');
+      else if(permission==='denied') try{showToast('فعّل الإشعارات من إعدادات المتصفح علشان تظهر على شاشة الموبايل.');}catch(e){}
+    }
+  };
+  function push(text){
+    const l=getList(); l.unshift({text,t:Date.now(),read:false}); setList(l); render();
+    try{ showToast('🔔 '+text); }catch(e){}
+    showPhoneNotification(text,'planet-'+Date.now());
+  }
+  const OL={new:'جديد',progress:'قيد التنفيذ',done:'مكتمل'};
+  const PL={requested:'طلب جديد',qr_sent:'تم إرسال رابط الدفع',transferred:'العميل حوّل المبلغ',received:'تم استلام المبلغ',cancelled:'ملغي'};
+  async function check(){
+    if(!nRole) return;
+    let o=[],p=[];
+    try{o=JSON.parse((await storageGet('pm_orders',false)).value)||[]}catch(e){}
+    try{p=JSON.parse((await storageGet('pm_payment_requests',false)).value)||[]}catch(e){}
+    if(nRole==='client'){o=o.filter(x=>x.client===currentClientName);p=p.filter(x=>x.client===currentClientName);}
+    const snap={}; o.forEach(x=>snap['o'+x.id]=x.status); p.forEach(x=>snap['p'+x.id]=x.status);
+    let prev=null; try{prev=JSON.parse(localStorage.getItem(key()+'_snap'))}catch(e){}
+    localStorage.setItem(key()+'_snap',JSON.stringify(snap));
+    if(!prev) return;
+    o.forEach(x=>{const s=prev['o'+x.id];
+      if(s===undefined){ if(nRole==='manager') push(`طلب خدمة جديد من ${x.client}: ${x.service||''}`); }
+      else if(s!==x.status) push(nRole==='manager'?`طلب ${x.client} (${x.service||''}) أصبح: ${OL[x.status]||x.status}`:`حالة طلبك «${x.service||''}» أصبحت: ${OL[x.status]||x.status}`);
+    });
+    p.forEach(x=>{const s=prev['p'+x.id];
+      if(s===undefined){ if(nRole==='manager') push(`طلب دفع جديد من ${x.client} بمبلغ ${x.amount} جنيه`); }
+      else if(s!==x.status) push(nRole==='manager'?`طلب دفع ${x.client} (${x.amount} ج) أصبح: ${PL[x.status]||x.status}`:`طلب الدفع (${x.amount} ج) أصبح: ${PL[x.status]||x.status}`);
+    });
+  }
+  function start(r){ nRole=r; bell.style.display='flex'; render(); check(); clearInterval(nTimer); nTimer=setInterval(check,20000); }
+  function stop(){ nRole=null; clearInterval(nTimer); bell.style.display='none'; panel.style.display='none'; }
+  const _ed=enterDashboard; enterDashboard=async function(){const r=await _ed.apply(this,arguments); start('manager'); return r;};
+  const _ec=enterClientPanel; enterClientPanel=async function(){const r=await _ec.apply(this,arguments); start('client'); return r;};
+  if(typeof clearLocalSession==='function'){const _cl=clearLocalSession; clearLocalSession=function(){stop(); return _cl.apply(this,arguments);};}
+})();
+
 (async function init(){
+
   // preload data so client-name suggestions & account checks work even before login
   await loadData();
   await loadManagerCreds();
   populateSignupClientList();
+
+  // ?role=client (or ?client=1) -> client-only entrance, never open the manager session
+  const params = new URLSearchParams(location.search);
+  const rawRole = (params.get('role') || (params.has('client') ? 'client' : '')).toLowerCase();
+  const forcedRole = rawRole === 'client' || rawRole === 'manager' ? rawRole : null;
+  if(forcedRole === 'client'){
+    tabClient.click();
+    tabManager.style.display = 'none';
+  }else if(forcedRole === 'manager'){
+    tabManager.click();
+    tabClient.style.display = 'none';
+  }
+
+  // track page visit for manager or client entrance
+  trackEvent(forcedRole || 'manager', 'visit');
 
   // remembered username
   try{
@@ -1446,15 +2010,32 @@ function escapeHtml(str){
 
   // existing session -> skip straight to the right panel
   try{
-    const res = await storageGet('pm_session', false);
-    if(res && res.value){
-      const session = JSON.parse(res.value);
-      if(session && session.role === 'client' && session.clientName){
-        await enterClientPanel(session.clientName);
+    const session = getLocalSession();
+    if(session){
+      // a link that asks for a specific role must not reuse a session of the other role
+      if(forcedRole && session && session.role && session.role !== forcedRole){
+        clearLocalSession();
         return;
       }
-      if(session && session.user){
-        await enterDashboard(session.user);
+      // server-side role verification: a tampered/mismatched session never opens a panel
+      const verified = await authVerify(session.token, forcedRole || session.role);
+      if(!verified || verified.valid !== true){
+        clearLocalSession();
+        return;
+      }
+      const role = verified.role;
+      if(forcedRole && role !== forcedRole){
+        clearLocalSession();
+        return;
+      }
+      if(role === 'client'){
+        const name = (verified && verified.clientName) || session.clientName;
+        if(!name){ clearLocalSession(); return; }
+        await enterClientPanel(name);
+        return;
+      }
+      if(role === 'manager' && ((verified && verified.user) || session.user)){
+        await enterDashboard((verified && verified.user) || session.user);
         return;
       }
     }
@@ -1467,12 +2048,14 @@ function escapeHtml(str){
 <a class="whatsapp-fab" href="https://wa.me/201126498431" target="_blank" rel="noopener" title="تواصل معنا على واتساب">
   <svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.92C21.96 6.45 17.5 2 12.04 2Zm5.8 14.1c-.24.68-1.4 1.32-1.94 1.4-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.66-.6-2.92-1.26-4.83-4.2-4.98-4.4-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.53.25.6.85 2.08.92 2.23.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.6.17.3.76 1.26 1.63 2.04 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.75-.16 1.43Z"/></svg>
 </a>
-<a class="instagram-fab" href="https://www.instagram.com/planetmeddia.1?igsh=MXhjanppb3d2c2l6bQ==" target="_blank" rel="noopener" title="تابعنا على انستجرام">
+<a class="instagram-fab" href="https://www.instagram.com/planetsoftwaer.1?igsi=MXhjanppb3d2c2l6bQ==" target="_blank" rel="noopener" title="تابعنا على انستجرام">
   <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
     <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
     <circle cx="12" cy="12" r="4.6"/>
     <circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/>
   </svg>
 </a>
+
+
 </body>
 </html>
