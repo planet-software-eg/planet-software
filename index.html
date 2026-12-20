@@ -846,6 +846,14 @@ function setLocalSession(session){
   localStorage.setItem('pm_session', JSON.stringify(session));
 }
 function clearLocalSession(){
+  /* بلّغ السيرفر يلغي الجلسة قبل ما نمسحها من المتصفح */
+  try{
+    const s = getLocalSession();
+    if(s && s.token){
+      fetch(`${API_BASE_URL}/auth/logout`, { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ token: s.token }), keepalive:true }).catch(()=>{});
+    }
+  }catch(e){}
   localStorage.removeItem('pm_session');
 }
 
