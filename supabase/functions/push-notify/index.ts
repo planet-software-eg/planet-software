@@ -198,11 +198,14 @@ async function appSession(token: string) {
     const res = await fetch(`${PLANET_API}/auth/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, expectedRole: "manager" }),
     });
     if (!res.ok) return null;
     const data = await res.json();
-    return data && data.valid === true ? data : null;
+    if (!data || data.valid !== true) return null;
+    // الإشعارات للمدير بس — العميل مش بياخد تنبيهات ببيانات عملاء تانيين
+    if (data.role && data.role !== "manager") return null;
+    return data;
   } catch {
     return null;
   }

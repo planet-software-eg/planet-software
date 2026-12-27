@@ -1972,8 +1972,8 @@ async function renderVisits(){
   }
   bell.onclick=async()=>{
     panel.style.display=panel.style.display==='block'?'none':'block';
-    // أول ضغطة على الجرس بتفعّل إشعارات الموبايل كمان
-    if(!pushDiag.sub && pushSupported()){
+    // أول ضغطة على الجرس بتفعّل إشعارات الموبايل كمان (المدير بس)
+    if(nRole==='manager' && !pushDiag.sub && pushSupported()){
       try{ await pushEnable(); }catch(e){}
     }
   };
@@ -2160,7 +2160,7 @@ async function renderVisits(){
     });
   });
 
-  function start(r){ nRole=r; bell.style.display='flex'; render(); check(); pushInit(); clearInterval(nTimer); nTimer=setInterval(check,20000); }
+  function start(r){ nRole=r; bell.style.display='flex'; render(); check(); if(r==='manager') pushInit(); clearInterval(nTimer); nTimer=setInterval(check,20000); }
   function stop(){ nRole=null; clearInterval(nTimer); bell.style.display='none'; panel.style.display='none'; }
   const _ed=enterDashboard; enterDashboard=async function(){const r=await _ed.apply(this,arguments); start('manager'); return r;};
   const _ec=enterClientPanel; enterClientPanel=async function(){const r=await _ec.apply(this,arguments); start('client'); return r;};
