@@ -10,6 +10,21 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(self.clients.claim());
 });
 
+/* كل صفحة بتيجي من الشبكة مباشرة (من غير كاش المتصفح)،
+   عشان أي تحديث في التطبيق يوصل للموبايل من أول فتحة. */
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try { return await fetch(new Request(req, { cache: 'reload' })); }
+      catch (err) { try { return await fetch(req); } catch (err2) { return await caches.match('./index.html'); } }
+    })());
+  }
+});
+
 /* آخر إشعار — بيتقرأ من لوحة التشخيص في الإعدادات */
 function pushLog(entry) {
   return caches.open('planet-push-log')

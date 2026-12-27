@@ -2040,6 +2040,7 @@ async function renderVisits(){
     const d=document.getElementById('push-diag');
     if(!d) return;
     const lines=[
+      'إصدار الإشعارات: v3',
       'مثبّت كتطبيق: '+(pushInstalled()?'نعم':'لأ'),
       'إذن الإشعارات: '+('Notification' in window?Notification.permission:'—'),
       'دعم الإشعارات: '+(pushSupported()?'نعم':'لأ'),
@@ -2171,8 +2172,15 @@ async function renderVisits(){
     const pt=document.getElementById('push-test');
     if(pt) pt.addEventListener('click',async()=>{
       pt.disabled=true;
-      try{ const r=await pushServer('test',{});
-        try{ showToast(r&&r.sent?'تم إرسال إشعار تجربة':'الإشعار اتبعت ('+(r&&r.sent||0)+' جهاز)'); }catch(e){}
+      try{
+        const r=await pushServer('test',{});
+        const sent=(r&&r.sent)||0, subs=(r&&r.subscriptions)||0;
+        const first=((r&&r.results)||[])[0]||{};
+        try{
+          if(sent>0) showToast('تم إرسال إشعار تجربة ('+sent+' جهاز)');
+          else if(subs===0) showToast('مفيش جهاز مسجل على السيرفر',true);
+          else showToast('الجهاز مسجل بس الإرسال اترفض ('+(first.status||'')+')',true);
+        }catch(e){}
       }catch(e){ try{ showToast('تعذر إرسال الإشعار: '+((e&&e.message)||e),true); }catch(ignore){} }
       finally{ pt.disabled=false; }
     });
