@@ -2007,7 +2007,7 @@ async function renderVisits(){
   /* ================= إشعارات الموبايل (Web Push) =================
      الاشتراك بيتسجل على السيرفر، والسيرفر هو اللي بيبعت التنبيه لما حاجة تتغيّر
      حتى لو التطبيق مقفول — زي الواتس. */
-  const VAPID_PUBLIC_KEY='BCaSJV5x9VD3mROD-lQvTTpvmm3N50kTuXpxbWUNQO8hx1tGrgEORa-z1PkerHpllOWJj9jri4zBIfzSYg-_1bI';
+  const VAPID_PUBLIC_KEY='BHyZRym33HFc1oEFe11QwyHHZ9Ku60fjygHWwZbUrl8YzlpukmDsP3E7SrEJWWRwu0aWuJpnvmUOmdfr8uowFMk';
   const PUSH_API=API_BASE_URL.replace('planet-storage','push-notify');
   let swRegistration=null, swReadyPromise=null;
   const pushDiag={step:'',err:'',sub:null,devices:null,swErr:''};
@@ -2082,14 +2082,28 @@ async function renderVisits(){
     pushRender();
     return sub;
   }
+  function u8ToB64u(u8){ let s=''; for(let i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function subKeyMatches(sub){
+    try{
+      const k=sub.options&&sub.options.applicationServerKey;
+      if(!k) return false;
+      return u8ToB64u(new Uint8Array(k))===VAPID_PUBLIC_KEY;
+    }catch(e){ return false; }
+  }
+  // اشتراك قديم بمفتاح قديم لازم يتشال الأول، وإلا المتصفح يرفض الاشتراك الجديد
+  async function dropStaleSub(reg){
+    let sub=null;
+    try{ sub=await reg.pushManager.getSubscription(); }catch(e){}
+    if(sub && !subKeyMatches(sub)){ try{ await sub.unsubscribe(); }catch(e){} sub=null; }
+    return sub;
+  }
   async function pushSubscribeNow(){
     let reg=(swRegistration&&swRegistration.active)?swRegistration:null;
     if(!reg){
       pushDiag.step='serviceWorker.ready'; pushRender();
       reg=await (swReadyPromise||navigator.serviceWorker.ready);
     }
-    let sub=null;
-    try{ sub=await reg.pushManager.getSubscription(); }catch(e){}
+    let sub=await dropStaleSub(reg);
     if(!sub){
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(VAPID_PUBLIC_KEY)});
     }
@@ -2130,13 +2144,17 @@ async function renderVisits(){
   async function pushInit(){
     if(!pushSupported()){ pushRender(); return; }
     if(!swRegistration){ await pushRegisterSW(); }
-    try{ pushDiag.sub=swRegistration?await swRegistration.pushManager.getSubscription():null; }catch(e){ pushDiag.sub=null; }
+    let sub=null;
+    try{ sub=swRegistration?await swRegistration.pushManager.getSubscription():null; }catch(e){ sub=null; }
+    const stale=!!sub && !subKeyMatches(sub);
+    pushDiag.sub=stale?null:sub;
     pushRender();
     if(pushDiag.sub){
       try{ const d=await pushServer('status',{}); pushDiag.devices=d.devices; }catch(e){}
       pushRender();
     }else if(Notification.permission==='granted'){
-      try{ await pushSubscribeNow(); }catch(e){ pushFail((e&&e.message)||e); }
+      try{ await pushSubscribeNow(); }
+      catch(e){ pushFail('محتاج تضغط «تفعيل إشعارات الموبايل» مرة أخيرة'); }
     }
   }
   if('serviceWorker' in navigator){
