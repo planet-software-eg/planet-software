@@ -626,6 +626,16 @@ tr:last-child td{border-bottom:none;}
           <button type="submit">🔒 تحديث بيانات الدخول</button>
         </form>
       </div>
+      <div class="form-box" style="margin-top:24px;" id="push-box">
+        <h3 style="color:#e30613;margin-bottom:12px;">إشعارات الموبايل</h3>
+        <p style="color:#aaa;line-height:1.9;font-size:14px;margin-bottom:14px;">افتح التطبيق من الأيقونة اللي على الشاشة الرئيسية واضغط تفعيل. بعد كده أي طلب أو دفعة أو عميل جديد هيوصلك تنبيه زي الواتس، حتى لو التطبيق مقفول.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="push-enable">🔔 تفعيل إشعارات الموبايل</button>
+          <button type="button" id="push-test" style="background:#333;">إرسال إشعار تجربة</button>
+        </div>
+        <div id="push-state" style="margin-top:14px;font-size:14px;"></div>
+        <div id="push-diag" style="margin-top:10px;font-size:12px;color:#888;line-height:1.9;"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1944,14 +1954,13 @@ async function renderVisits(){
   async function showPhoneNotification(text,tag){
     if(!('Notification' in window)||Notification.permission!=='granted') return;
     try{
-      if('serviceWorker' in navigator){
-        const registration=await navigator.serviceWorker.register('/sw.js');
-        await registration.showNotification('Planet Software',{body:text,icon:'/logo.png',badge:'/favicon.png',tag:tag||'planet-update',vibrate:[200,100,200]});
+      if(swRegistration){
+        await swRegistration.showNotification('Planet Software',{body:text,icon:'./icon-192.png',badge:'./icon-192.png',tag:tag||'planet-update',vibrate:[200,100,200]});
         return;
       }
-      new Notification('Planet Software',{body:text,icon:'/logo.png',tag:tag||'planet-update'});
+      new Notification('Planet Software',{body:text,icon:'./icon-192.png',tag:tag||'planet-update'});
     }catch(e){
-      try{new Notification('Planet Software',{body:text,icon:'/logo.png'});}catch(ignore){}
+      try{new Notification('Planet Software',{body:text,icon:'./icon-192.png'});}catch(ignore){}
     }
   }
   function render(){
@@ -1963,16 +1972,16 @@ async function renderVisits(){
   }
   bell.onclick=async()=>{
     panel.style.display=panel.style.display==='block'?'none':'block';
-    if('Notification' in window && Notification.permission==='default'){
-      const permission=await Notification.requestPermission();
-      if(permission==='granted') await showPhoneNotification('هتظهر تنبيهات Planet Software على شاشة الموبايل.','planet-notifications-ready');
-      else if(permission==='denied') try{showToast('فعّل الإشعارات من إعدادات المتصفح علشان تظهر على شاشة الموبايل.');}catch(e){}
+    // أول ضغطة على الجرس بتفعّل إشعارات الموبايل كمان
+    if(!pushDiag.sub && pushSupported()){
+      try{ await pushEnable(); }catch(e){}
     }
   };
   function push(text){
     const l=getList(); l.unshift({text,t:Date.now(),read:false}); setList(l); render();
     try{ showToast('🔔 '+text); }catch(e){}
-    showPhoneNotification(text,'planet-'+Date.now());
+    // لو الإشعارات على الموبايل مفعّلة، السيرفر هو اللي بيبعت التنبيه — مش هنكرره هنا
+    if(!pushDiag.sub) showPhoneNotification(text,'planet-'+Date.now());
   }
   const OL={new:'جديد',progress:'قيد التنفيذ',done:'مكتمل'};
   const PL={requested:'طلب جديد',qr_sent:'تم إرسال رابط الدفع',transferred:'العميل حوّل المبلغ',received:'تم استلام المبلغ',cancelled:'ملغي'};
@@ -1995,7 +2004,163 @@ async function renderVisits(){
       else if(s!==x.status) push(nRole==='manager'?`طلب دفع ${x.client} (${x.amount} ج) أصبح: ${PL[x.status]||x.status}`:`طلب الدفع (${x.amount} ج) أصبح: ${PL[x.status]||x.status}`);
     });
   }
-  function start(r){ nRole=r; bell.style.display='flex'; render(); check(); clearInterval(nTimer); nTimer=setInterval(check,20000); }
+  /* ================= إشعارات الموبايل (Web Push) =================
+     الاشتراك بيتسجل على السيرفر، والسيرفر هو اللي بيبعت التنبيه لما حاجة تتغيّر
+     حتى لو التطبيق مقفول — زي الواتس. */
+  const VAPID_PUBLIC_KEY='BCaSJV5x9VD3mROD-lQvTTpvmm3N50kTuXpxbWUNQO8hx1tGrgEORa-z1PkerHpllOWJj9jri4zBIfzSYg-_1bI';
+  const PUSH_API=API_BASE_URL.replace('planet-storage','push-notify');
+  let swRegistration=null, swReadyPromise=null;
+  const pushDiag={step:'',err:'',sub:null,devices:null,swErr:''};
+
+  function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+  function pushInstalled(){ try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }catch(e){ return false; } }
+  function pushToken(){ try{ const s=getLocalSession(); return s&&s.token?s.token:''; }catch(e){ return ''; } }
+  function b64ToUint8(b64){
+    const pad='='.repeat((4-b64.length%4)%4);
+    const s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');
+    const raw=atob(s), out=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+    return out;
+  }
+  function pushFail(msg){ pushDiag.err=String(msg||'خطأ غير معروف'); pushRender(); }
+  function pushDeviceLabel(){
+    const ua=navigator.userAgent||'';
+    if(/iPhone/.test(ua)) return pushInstalled()?'آيفون — الشاشة الرئيسية':'آيفون — Safari';
+    if(/iPad/.test(ua)) return 'آيباد';
+    if(/Android/.test(ua)) return 'أندرويد';
+    return 'كمبيوتر';
+  }
+  function pushRender(){
+    const st=document.getElementById('push-state');
+    if(st){
+      st.innerHTML = pushDiag.sub
+        ? '<span style="color:#39d353;font-weight:700;">✅ مفعّلة على الجهاز ده</span>'
+        : '<span style="color:#ffb020;font-weight:700;">⚠️ مش مفعّلة على الجهاز ده لسه</span>';
+    }
+    const d=document.getElementById('push-diag');
+    if(!d) return;
+    const lines=[
+      'مثبّت كتطبيق: '+(pushInstalled()?'نعم':'لأ'),
+      'إذن الإشعارات: '+('Notification' in window?Notification.permission:'—'),
+      'دعم الإشعارات: '+(pushSupported()?'نعم':'لأ'),
+      'service worker: '+(swRegistration?(swRegistration.active?'active':(swRegistration.installing?'installing':'waiting')):(pushDiag.swErr?'فشل التسجيل':'غير مسجل')),
+      'الاشتراك الحالي: '+(pushDiag.sub?'موجود':'لا يوجد'),
+      'أجهزة مسجلة على السيرفر: '+(pushDiag.devices==null?'—':pushDiag.devices),
+      'آخر خطأ: '+(pushDiag.err?(pushDiag.err+(pushDiag.step?' (خطوة: '+pushDiag.step+')':'')):'لا يوجد')
+    ];
+    d.innerHTML=lines.map(l=>'<div>'+escapeHtml(l)+'</div>').join('');
+  }
+  async function pushRegisterSW(){
+    if(!('serviceWorker' in navigator)) return null;
+    try{
+      swRegistration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+      swReadyPromise=navigator.serviceWorker.ready;
+      swReadyPromise.then(()=>pushRender()).catch(()=>{});
+      pushDiag.swErr='';
+      return swRegistration;
+    }catch(e){
+      pushDiag.swErr=String((e&&e.message)||e);
+      pushFail(pushDiag.swErr);
+      return null;
+    }
+  }
+  async function pushServer(action,extra){
+    const token=pushToken();
+    if(!token) throw new Error('مفيش جلسة دخول');
+    const res=await fetch(PUSH_API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({action:action,token:token},extra||{}))});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error((data&&data.error)||('HTTP '+res.status));
+    return data;
+  }
+  function pushSubscriptionJson(sub){
+    try{ return sub.toJSON(); }catch(e){ return {endpoint:sub.endpoint,keys:{p256dh:'',auth:''}}; }
+  }
+  async function pushSaveSub(sub){
+    const data=await pushServer('subscribe',{subscription:pushSubscriptionJson(sub),label:pushDeviceLabel()});
+    pushDiag.sub=sub; pushDiag.devices=data.devices; pushDiag.step=''; pushDiag.err='';
+    pushRender();
+    return sub;
+  }
+  async function pushSubscribeNow(){
+    let reg=(swRegistration&&swRegistration.active)?swRegistration:null;
+    if(!reg){
+      pushDiag.step='serviceWorker.ready'; pushRender();
+      reg=await (swReadyPromise||navigator.serviceWorker.ready);
+    }
+    let sub=null;
+    try{ sub=await reg.pushManager.getSubscription(); }catch(e){}
+    if(!sub){
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(VAPID_PUBLIC_KEY)});
+    }
+    return await pushSaveSub(sub);
+  }
+  async function pushEnable(){
+    pushDiag.err=''; pushDiag.step='permission'; pushRender();
+    if(!pushSupported()){ pushFail('المتصفح مش بيدعم إشعارات الموبايل'); return null; }
+    let perm=Notification.permission;
+    if(perm!=='granted') perm=await Notification.requestPermission();
+    if(perm!=='granted'){ pushFail(perm==='denied'?'الإذن مرفوض — فعّله من إعدادات الآيفون':'لم يتم منح الإذن'); return null; }
+    if(!swRegistration){ await pushRegisterSW(); }
+    // من هنا لازم subscribe فورًا من غير انتظار حاجة، عشان iOS يقبل الطلب
+    let pending;
+    if(swRegistration&&swRegistration.active){
+      pushDiag.step='subscribe'; pushRender();
+      pending=swRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(VAPID_PUBLIC_KEY)});
+    }else{
+      pushDiag.step='serviceWorker.ready'; pushRender();
+      pending=(swReadyPromise||navigator.serviceWorker.ready)
+        .then(r=>r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(VAPID_PUBLIC_KEY)}));
+    }
+    let sub=null;
+    try{ sub=await pending; }
+    catch(e){
+      const name=(e&&e.name)||'';
+      if(name==='InvalidStateError'||/already|existing/i.test(String((e&&e.message)||''))){
+        try{ const r=(swRegistration&&swRegistration.active)?swRegistration:await (swReadyPromise||navigator.serviceWorker.ready);
+          sub=await r.pushManager.getSubscription(); }catch(ignore){}
+      }
+      if(!sub){ pushFail((e&&e.message)||e); return null; }
+    }
+    try{ await pushSaveSub(sub); }
+    catch(e){ pushDiag.sub=sub; pushFail((e&&e.message)||e); return sub; }
+    try{ showToast('🔔 إشعارات الموبايل اتفعّلت'); }catch(e){}
+    return sub;
+  }
+  async function pushInit(){
+    if(!pushSupported()){ pushRender(); return; }
+    if(!swRegistration){ await pushRegisterSW(); }
+    try{ pushDiag.sub=swRegistration?await swRegistration.pushManager.getSubscription():null; }catch(e){ pushDiag.sub=null; }
+    pushRender();
+    if(pushDiag.sub){
+      try{ const d=await pushServer('status',{}); pushDiag.devices=d.devices; }catch(e){}
+      pushRender();
+    }else if(Notification.permission==='granted'){
+      try{ await pushSubscribeNow(); }catch(e){ pushFail((e&&e.message)||e); }
+    }
+  }
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message',ev=>{
+      const d=ev.data||{};
+      if(d.type==='planet-push'){ try{ check(); }catch(e){} }
+      if(d.type==='planet-push-resubscribe'){ try{ pushSubscribeNow(); }catch(e){} }
+    });
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    pushRender();
+    const pe=document.getElementById('push-enable');
+    if(pe) pe.addEventListener('click',()=>{ pushEnable().catch(e=>pushFail((e&&e.message)||e)); });
+    const pt=document.getElementById('push-test');
+    if(pt) pt.addEventListener('click',async()=>{
+      pt.disabled=true;
+      try{ const r=await pushServer('test',{});
+        try{ showToast(r&&r.sent?'تم إرسال إشعار تجربة':'الإشعار اتبعت ('+(r&&r.sent||0)+' جهاز)'); }catch(e){}
+      }catch(e){ try{ showToast('تعذر إرسال الإشعار: '+((e&&e.message)||e),true); }catch(ignore){} }
+      finally{ pt.disabled=false; }
+    });
+  });
+
+  function start(r){ nRole=r; bell.style.display='flex'; render(); check(); pushInit(); clearInterval(nTimer); nTimer=setInterval(check,20000); }
   function stop(){ nRole=null; clearInterval(nTimer); bell.style.display='none'; panel.style.display='none'; }
   const _ed=enterDashboard; enterDashboard=async function(){const r=await _ed.apply(this,arguments); start('manager'); return r;};
   const _ec=enterClientPanel; enterClientPanel=async function(){const r=await _ec.apply(this,arguments); start('client'); return r;};
