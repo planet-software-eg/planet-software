@@ -18,6 +18,7 @@ create index if not exists push_subscriptions_created_idx
 
 alter table public.push_subscriptions enable row level security;
 revoke all on public.push_subscriptions from anon, authenticated;
+grant select, insert, update, delete on public.push_subscriptions to service_role;
 
 -- 2) الإرسال: أي تغيير في طلبات/مدفوعات/حسابات العملاء بينده الـ edge function
 create extension if not exists pg_net with schema extensions;
