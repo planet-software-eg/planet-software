@@ -737,9 +737,11 @@ tr:last-child td{border-bottom:none;}
         <div style="margin:16px 0;padding:12px;border:1px solid #333;border-radius:10px;background:#1a1a1a;">
           <div style="font-size:12px;color:#888;">حساب الدفع</div>
           <div dir="ltr" style="font-family:monospace;font-weight:bold;margin-top:4px;">planetsoftware@instapay</div>
+          <button type="button" id="copy-handle" class="action" style="margin-top:8px;">📋 نسخ حساب الدفع</button>
         </div>
-        <a href="https://www.instapay.eg/" onclick="return openInstapay(event)" class="btn" style="display:block;padding:14px;font-size:16px;background:#5b2a86;">💸 افتح InstaPay للدفع</a>
-        <p style="font-size:13px;color:#888;margin-top:12px;line-height:1.7;">بعد الدفع، احتفظ بلقطة شاشة لإثبات الدفع وأرسلها لنا.</p>
+        <div id="client-pay-amount" style="font-weight:700;color:#fff;margin:12px 0;line-height:1.8;">جاري التحميل...</div>
+        <a href="#" id="client-pay-now" class="btn" style="display:none;padding:14px;font-size:16px;background:#5b2a86;">💸 ادفع الآن بإنستاباي</a>
+        <p style="font-size:13px;color:#888;margin-top:12px;line-height:1.7;">الزرار بيفتح رابط طلب الدفع اللي بعتناهولك. لو التطبيق مش متحمّل، الصفحة بتوريك الـ QR وروابط التحميل. وبعد الدفع ارفع صورة الإيصال.</p>
       </div>
       <div class="order-card" style="max-width:420px;margin-inline:auto;margin-top:20px;">
         <h3 style="color:#e30613;margin-bottom:12px;">إنشاء طلب دفع</h3>
@@ -1340,23 +1342,46 @@ async function saveSettings(){
 
 /* ================= PAYMENT REQUESTS ================= */
 let payRequests = [];
-const INSTAPAY_LINK = 'https://www.instapay.eg/';
-const INSTAPAY_APP_LINK = 'instapay://';
-function openInstapay(ev){
+/* رابط الدفع بقى لكل طلب: رابط طلب إنستاباي الحقيقي (ipn.eg/S/...).
+   على الموبايل بنفتح تطبيق إنستاباي بسكيم ipn://، ولو التطبيق مش موجود
+   بنرجع لصفحة ipn.eg نفسها (هي اللي بتعرض الـ QR وروابط التحميل). */
+const INSTAPAY_HANDLE = 'planetsoftware@instapay';
+
+function instapayAppLink(webLink){
+  try{
+    const u = new URL(String(webLink||'').trim());
+    const host = u.hostname.toLowerCase();
+    if(host === 'ipn.eg' || host.endsWith('.ipn.eg')){
+      return 'ipn://' + u.pathname.replace(/^\/+/, '') + (u.search || '');
+    }
+  }catch(e){}
+  return null;
+}
+
+function openPayLink(ev, link){
   if(ev) ev.preventDefault();
-  const web = (ev && ev.currentTarget && ev.currentTarget.getAttribute('href')) || INSTAPAY_LINK;
+  const web = String(link||'').trim();
+  if(!/^https?:\/\//i.test(web)) return false;
+  const app = instapayAppLink(web);
   const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(!isMobile){ window.open(web, '_blank', 'noopener'); return false; }
+  if(!isMobile || !app){ window.open(web, '_blank', 'noopener'); return false; }
   let hidden = false;
-  const onHide = ()=>{ if(document.hidden) hidden = true; };
+  const onHide = ()=>{ if(document.hidden){ hidden = true; clearTimeout(t); document.removeEventListener('visibilitychange', onHide); } };
   document.addEventListener('visibilitychange', onHide);
   const t = setTimeout(()=>{
     document.removeEventListener('visibilitychange', onHide);
     if(!hidden) window.location.href = web;
-  }, 1200);
-  try{ window.location.href = INSTAPAY_APP_LINK; }
+  }, 1400);
+  try{ window.location.href = app; }
   catch(e){ clearTimeout(t); window.location.href = web; }
   return false;
+}
+
+async function copyText(text, okMsg){
+  const val = String(text||'');
+  if(!val){ showToast('مفيش حاجة تتنسخ', true); return; }
+  try{ await navigator.clipboard.writeText(val); showToast(okMsg || 'تم النسخ'); }
+  catch(e){ showToast('تعذر النسخ، انسخه بإيدك', true); }
 }
 const PR_FLOW = ['requested','qr_sent','transferred','received'];
 const PR_LABEL = { requested:'طلب جديد', qr_sent:'تم إرسال QR', transferred:'العميل حوّل المبلغ', received:'تم استلام المبلغ', cancelled:'ملغي' };
@@ -1376,19 +1401,25 @@ async function savePayRequests(){
 function prTableHtml(list, isManager){
   if(!list.length) return '<div class="empty">لا توجد طلبات دفع</div>';
   const rows = list.map(r=>{
-    const payLink = INSTAPAY_LINK;
+    const payLink = String(r.link||'').trim();
+    const hasLink = /^https?:\/\//i.test(payLink);
     const clientAction = r.status==='received' ? '✅ تم الاستلام'
       : (r.status==='cancelled' ? '-'
-      : `<a class="action" href="${payLink}" onclick="return openInstapay(event)">💸 ادفع الآن</a>
-         <button class="action" data-prdone="${r.id}">🧾 رفع إثبات التحويل</button>`);
+      : (hasLink
+          ? `<a class="action" href="${escapeHtml(payLink)}" onclick="return openPayLink(event, this.getAttribute('href'))">💸 ادفع الآن</a>
+             <button class="action" data-prcopy="${r.id}">📋 نسخ رابط الدفع</button>
+             <button class="action" data-prdone="${r.id}">🧾 رفع إثبات التحويل</button>`
+          : `<span class="action" style="opacity:.65;cursor:default;">⏳ رابط الدفع لسه مجاش</span>
+             <button class="action" data-prdone="${r.id}">🧾 رفع إثبات التحويل</button>`));
     const managerAction = `
+      <button class="action" data-prlink="${r.id}">${hasLink ? '🔗 تعديل رابط الدفع' : '🔗 إضافة رابط الدفع'}</button>
       ${r.receipt ? `<button class="action" data-prview="${r.id}">🖼️ عرض الإيصال</button>` : ''}
       ${r.status!=='received' ? `<button class="action" data-prgot="${r.id}">✅ استلمت المبلغ</button>` : ''}`;
     return `
     <tr>
       <td data-label="العميل">${r.client||'-'}</td>
       <td data-label="المبلغ">${Number(r.amount||0).toLocaleString('ar-EG')} ج.م</td>
-      <td data-label="ملاحظات">${escapeHtml(r.note||'-')}${r.ref?`<br><small style="color:#888">رقم العملية: ${escapeHtml(r.ref)}</small>`:''}</td>
+      <td data-label="ملاحظات">${escapeHtml(r.note||'-')}${r.ref?`<br><small style="color:#888">رقم العملية: ${escapeHtml(r.ref)}</small>`:''}${hasLink?`<br><small dir="ltr" style="color:#8a63c9;display:inline-block;word-break:break-all;">${escapeHtml(payLink)}</small>`:''}</td>
       <td data-label="التاريخ">${r.date}</td>
       <td data-label="الحالة">${
         isManager
@@ -1488,6 +1519,9 @@ async function renderPayReq(){
       renderPayReq();
     });
   });
+  box.querySelectorAll('button[data-prlink]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openPayLinkModal(btn.dataset.prlink));
+  });
   box.querySelectorAll('button[data-prview]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const req = payRequests.find(r=> String(r.id)===btn.dataset.prview);
@@ -1503,6 +1537,36 @@ async function renderPayReq(){
 }
 
 
+function openPayLinkModal(id){
+  const req = payRequests.find(r=> String(r.id)===String(id));
+  if(!req) return;
+  document.getElementById('modal-content').innerHTML = `
+    <h3 style="color:#e30613;margin-bottom:12px;">رابط الدفع - ${escapeHtml(req.client||'')} - ${Number(req.amount||0).toLocaleString('ar-EG')} ج.م</h3>
+    <div class="field full"><label>رابط طلب الدفع من إنستاباي</label>
+      <input type="url" id="pl-link" dir="ltr" placeholder="https://ipn.eg/S/planetsoftware/instapay/..." value="${escapeHtml(req.link||'')}"></div>
+    <p style="font-size:12px;color:#888;line-height:1.9;">افتح إنستاباي، اعمل طلب دفع بالمبلغ، وانسخ الرابط اللي بيطلع (بيبدأ بـ https://ipn.eg/S/...) والصقه هنا. العميل هيشوفه زرار «ادفع الآن» على طول.</p>
+    <div class="order-actions" style="margin-top:14px;">
+      <button type="button" class="btn-reset" id="pl-cancel">إلغاء</button>
+      <button type="button" class="btn-save" id="pl-save">💾 حفظ الرابط</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('active');
+  document.getElementById('pl-cancel').addEventListener('click', closeModal);
+  document.getElementById('pl-save').addEventListener('click', async ()=>{
+    const val = document.getElementById('pl-link').value.trim();
+    if(val && !/^https?:\/\/\S+$/i.test(val)){ showToast('الرابط مش صحيح', true); return; }
+    await loadPayRequests();
+    const target = payRequests.find(r=> String(r.id)===String(id));
+    if(!target){ closeModal(); return; }
+    if(val){ target.link = val; if(target.status==='requested') target.status = 'qr_sent'; }
+    else { delete target.link; }
+    target.updatedAt = new Date().toISOString();
+    await savePayRequests();
+    closeModal();
+    showToast(val ? 'تم حفظ رابط الدفع' : 'تم حذف رابط الدفع');
+    renderPayReq();
+  });
+}
+
 async function renderClientPayReq(){
   await loadPayRequests();
   const mine = payRequests.filter(r=> r.client === currentClientName).sort((a,b)=> b.id-a.id);
@@ -1515,6 +1579,34 @@ async function renderClientPayReq(){
       if(req) openReceiptModal(req);
     });
   });
+  box.querySelectorAll('button[data-prcopy]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const req = payRequests.find(r=> String(r.id)===btn.dataset.prcopy);
+      if(req && req.link) copyText(req.link, 'تم نسخ رابط الدفع');
+    });
+  });
+  const open = mine.filter(r=> r.status!=='received' && r.status!=='cancelled');
+  const withLink = open.find(r=> /^https?:\/\//i.test(String(r.link||'')));
+  const amountBox = document.getElementById('client-pay-amount');
+  const payBtn = document.getElementById('client-pay-now');
+  const handleBtn = document.getElementById('copy-handle');
+  if(amountBox){
+    amountBox.innerHTML = open.length
+      ? 'المطلوب منك: ' + open.map(r=> Number(r.amount||0).toLocaleString('ar-EG') + ' ج.م').join(' + ')
+      : 'مفيش مبلغ مطلوب منك دلوقتي';
+  }
+  if(payBtn){
+    if(withLink){
+      payBtn.style.display = 'block';
+      payBtn.setAttribute('href', withLink.link);
+      payBtn.onclick = (ev)=> openPayLink(ev, withLink.link);
+    }else{
+      payBtn.style.display = 'none';
+      payBtn.removeAttribute('href');
+      payBtn.onclick = null;
+    }
+  }
+  if(handleBtn){ handleBtn.onclick = ()=> copyText(INSTAPAY_HANDLE, 'تم نسخ حساب الدفع'); }
 }
 
 async function renderClientRequests(){
