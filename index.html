@@ -486,6 +486,7 @@ tr:last-child td{border-bottom:none;}
       <a data-section="reports">📊 التقارير</a>
       <a data-section="payreq">🧾 طلبات الدفع</a>
       <a data-section="visits">📈 تتبع الدخول</a>
+      <a data-section="opens">📱 الأجهزة اللي فتحت</a>
       <a data-section="aireply">✨ صياغة رد بيع</a>
       <a data-section="settings">⚙️ الإعدادات</a>
     </div>
@@ -576,6 +577,24 @@ tr:last-child td{border-bottom:none;}
         <div class="card"><h3>دخول العملاء</h3><div class="num">—</div></div>
       </div>
       <div id="visits-table"><p style="padding:16px;">جاري التحميل...</p></div>
+    </div>
+    <!-- APP OPENS (devices + IP) -->
+    <div class="section" id="section-opens">
+      <div class="header"><h1>📱 الأجهزة اللي فتحت التطبيق</h1><div class="muted">كل فتحة للتطبيق: الجهاز، الوقت، والـ IP اللي جاي منه — الأحدث الأول</div></div>
+      <div class="cards" id="opens-cards">
+        <div class="card"><h3>إجمالي الفتحات</h3><div class="num">—</div></div>
+        <div class="card"><h3>أجهزة مختلفة</h3><div class="num">—</div></div>
+        <div class="card"><h3>فتحات النهارده</h3><div class="num">—</div></div>
+        <div class="card"><h3>آخر فتحة</h3><div class="num" style="font-size:16px;">—</div></div>
+      </div>
+      <div class="form-box" style="margin-top:18px;">
+        <h3 style="color:#e30613;margin-bottom:12px;">الأجهزة (كل جهاز وعدد فتحاته)</h3>
+        <div id="opens-devices"><p style="padding:8px;color:#888;">جاري التحميل...</p></div>
+      </div>
+      <div class="form-box" style="margin-top:18px;">
+        <h3 style="color:#e30613;margin-bottom:12px;">آخر الفتحات</h3>
+        <div id="opens-table"><p style="padding:8px;color:#888;">جاري التحميل...</p></div>
+      </div>
     </div>
     <!-- AI SALES REPLY -->
     <div class="section" id="section-aireply">
@@ -1551,6 +1570,7 @@ function render(section){
   if(section==='reports') renderReports();
   if(section==='payreq') renderPayReq();
   if(section==='visits') renderVisits();
+  if(section==='opens') renderOpens();
   if(section==='settings') renderSettings();
   if(section==='create') renderCreate();
 }
@@ -1932,6 +1952,121 @@ async function renderVisits(){
   }
 }
 
+/* ================= سجل فتح التطبيق (جهاز / وقت / IP) =================
+   كل فتحة للتطبيق بتبعت طلب صغير للسيرفر، والسيرفر هو اللي بيقرا الـ IP
+   الحقيقي من هيدرات الطلب. الطلب مش بيستنى رد، فمش بيبطّأ التطبيق. */
+const APP_OPEN_API = API_BASE_URL.replace('planet-storage','app-open');
+
+function appDeviceId(){
+  try{
+    let id = localStorage.getItem('pm_device_id');
+    if(!id){
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+      localStorage.setItem('pm_device_id', id);
+    }
+    return id;
+  }catch(e){ return ''; }
+}
+
+function appDeviceLabel(){
+  const ua = navigator.userAgent || '';
+  let installed = false;
+  try{ installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }catch(e){}
+  const os = /iPhone/.test(ua) ? 'آيفون'
+    : /iPad/.test(ua) ? 'آيباد'
+    : /Android/.test(ua) ? 'أندرويد'
+    : /Macintosh|Mac OS X/.test(ua) ? 'ماك'
+    : /Windows/.test(ua) ? 'ويندوز'
+    : /Linux/.test(ua) ? 'لينكس'
+    : 'جهاز';
+  const br = /Edg\//.test(ua) ? 'Edge'
+    : /OPR\/|Opera/.test(ua) ? 'Opera'
+    : /Chrome\//.test(ua) ? 'Chrome'
+    : /Firefox\//.test(ua) ? 'Firefox'
+    : /Safari\//.test(ua) ? 'Safari'
+    : 'متصفح';
+  return os + ' — ' + br + (installed ? ' (تطبيق مثبّت)' : '');
+}
+
+function logAppOpen(){
+  try{
+    const s = getLocalSession();
+    const payload = {
+      token: s && s.token ? s.token : '',
+      device_id: appDeviceId(),
+      device_label: appDeviceLabel(),
+      platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '',
+      screen: (window.screen ? screen.width + 'x' + screen.height : ''),
+      language: navigator.language || '',
+      tz: (function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){ return ''; } })(),
+      page: location.pathname + location.search
+    };
+    fetch(APP_OPEN_API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload), keepalive:true
+    }).catch(()=>{});
+  }catch(e){}
+}
+
+function appOpenTime(iso){
+  if(!iso) return '—';
+  try{ return new Date(iso).toLocaleString('ar-EG',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  catch(e){ return String(iso); }
+}
+
+async function renderOpens(){
+  const cards = document.getElementById('opens-cards');
+  const devBox = document.getElementById('opens-devices');
+  const box = document.getElementById('opens-table');
+  if(devBox) devBox.innerHTML = '<p style="padding:8px;color:#888;">جاري التحميل...</p>';
+  if(box) box.innerHTML = '<p style="padding:8px;color:#888;">جاري التحميل...</p>';
+  try{
+    const res = await fetch(APP_OPEN_API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'list', token: authToken(), limit: 200 })
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const opens = data.opens || [], devices = data.devices || [];
+    const today = new Date(); today.setHours(0,0,0,0);
+    const todayCount = opens.filter(o => o.opened_at && new Date(o.opened_at) >= today).length;
+    if(cards){
+      cards.innerHTML = `
+        <div class="card"><h3>إجمالي الفتحات</h3><div class="num">${data.total || opens.length}</div></div>
+        <div class="card"><h3>أجهزة مختلفة</h3><div class="num">${devices.length}</div></div>
+        <div class="card"><h3>فتحات النهارده</h3><div class="num">${todayCount}</div></div>
+        <div class="card"><h3>آخر فتحة</h3><div class="num" style="font-size:16px;">${appOpenTime(opens[0] && opens[0].opened_at)}</div></div>`;
+    }
+    if(devBox){
+      const rows = devices.map(d => `<tr>
+        <td>${escapeHtml(d.device_label || 'جهاز غير معروف')}</td>
+        <td>${d.count}</td>
+        <td>${escapeHtml(d.last_ip || '—')}</td>
+        <td>${escapeHtml((d.roles||[]).map(r=>r==='manager'?'مدير':r==='client'?'عميل':'زائر').join(' / ') || '—')}</td>
+        <td>${appOpenTime(d.last_at)}</td></tr>`).join('');
+      devBox.innerHTML = rows
+        ? `<table><thead><tr><th>الجهاز</th><th>عدد الفتحات</th><th>آخر IP</th><th>النوع</th><th>آخر فتحة</th></tr></thead><tbody>${rows}</tbody></table>`
+        : '<p style="padding:8px;color:#888;">مفيش فتحات مسجّلة لسه.</p>';
+    }
+    if(box){
+      const rows = opens.map(o => `<tr>
+        <td>${appOpenTime(o.opened_at)}</td>
+        <td>${escapeHtml(o.device_label || '—')}</td>
+        <td>${escapeHtml(o.ip || '—')}</td>
+        <td>${escapeHtml(o.username || (o.role==='manager'?'مدير':o.role==='client'?'عميل':'زائر'))}</td>
+        <td>${escapeHtml(o.platform || '—')}</td>
+        <td>${escapeHtml(o.screen || '—')}</td></tr>`).join('');
+      box.innerHTML = rows
+        ? `<table><thead><tr><th>الوقت</th><th>الجهاز</th><th>IP</th><th>مين</th><th>النظام</th><th>الشاشة</th></tr></thead><tbody>${rows}</tbody></table>`
+        : '<p style="padding:8px;color:#888;">مفيش فتحات مسجّلة لسه.</p>';
+    }
+  }catch(e){
+    if(devBox) devBox.innerHTML = '<p style="padding:8px;color:#888;">تعذر تحميل قايمة الأجهزة.</p>';
+    if(box) box.innerHTML = '<p style="padding:8px;color:#888;">تعذر تحميل قايمة الفتحات.</p>';
+  }
+}
+
 // ===== Live notifications =====
 (function(){
   let nRole=null, nTimer=null;
@@ -2194,6 +2329,9 @@ async function renderVisits(){
 })();
 
 (async function init(){
+
+  // سجّل الفتحة (مرة كل فتحة، من غير ما يستنى الرد)
+  logAppOpen();
 
   // البيانات بقت محتاجة دخول: مفيش تحميل قبل تسجيل الدخول
   if(getLocalSession()){
